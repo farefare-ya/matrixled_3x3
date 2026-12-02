@@ -1,0 +1,6 @@
+VCD info: dumpfile dump.vcd opened for output.
+--------------------------------------------------
+FSM State Coverage: IDLE=1 MOVE=1 LATCH_1=1 CLEAR=1
+TESTBENCH RESULT: PASS (0 errors, all 4 FSM states visited)
+--------------------------------------------------
+tb/tb_matrix3x3_latch_core.sv:164: $finish called at 1116000 (1ps)
