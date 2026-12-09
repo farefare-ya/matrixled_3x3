@@ -1,0 +1,7 @@
+Wed Dec  9 11:38:17 AM +07 2026
+Python 3.14.10
+LibreLane v3.0.17
+
+Docker version 29.10.1, build c48360f51c
+Icarus Verilog version 13.0 (stable) (v13_0-dirty)
+Verilator 5.054 2026-11-01 rev v5.054

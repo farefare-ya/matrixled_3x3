@@ -1,0 +1,19 @@
+Reading pref.tcl
+
+# 2020.1
+
+# vsim -c work.tb_matrix3x3_fpga_top -do "run -all; quit" 
+# Start time: 11:25:19 on Dec 09,2026
+# Loading sv_std.std
+# Loading work.tb_matrix3x3_fpga_top
+# Loading work.matrix3x3_fpga_top
+# Loading work.btn_debounce_pulse
+# Loading work.matrix3x3_latch_core
+# run -all
+# ----------------------------------------
+# WRAPPER TB RESULT: PASS
+# ----------------------------------------
+# ** Note: $finish    : tb/tb_matrix3x3_fpga_top.sv(69)
+#    Time: 1865 ns  Iteration: 1  Instance: /tb_matrix3x3_fpga_top
+# End time: 11:25:20 on Dec 09,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0

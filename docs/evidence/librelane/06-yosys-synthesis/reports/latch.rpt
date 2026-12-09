@@ -1,0 +1,6 @@
+
+15. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\matrix3x3_latch_core.\state_d' from process `\matrix3x3_latch_core.$proc$/home/arch32/apsisdig/src/matrix3x3_latch_core.sv:26$2'.
+No latch inferred for signal `\matrix3x3_latch_core.\cursor_d' from process `\matrix3x3_latch_core.$proc$/home/arch32/apsisdig/src/matrix3x3_latch_core.sv:26$2'.
+No latch inferred for signal `\matrix3x3_latch_core.\led_d' from process `\matrix3x3_latch_core.$proc$/home/arch32/apsisdig/src/matrix3x3_latch_core.sv:26$2'.
+No latch inferred for signal `\matrix3x3_latch_core.$bitselwrite$pos$/home/arch32/apsisdig/src/matrix3x3_latch_core.sv:52$1' from process `\matrix3x3_latch_core.$proc$/home/arch32/apsisdig/src/matrix3x3_latch_core.sv:26$2'.

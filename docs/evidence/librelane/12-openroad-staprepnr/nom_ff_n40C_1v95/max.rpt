@@ -1,0 +1,948 @@
+
+===========================================================================
+report_checks -path_delay max (Setup)
+============================================================================
+======================= nom_ff_n40C_1v95 Corner ===================================
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _107_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _055_/D_N (sky130_fd_sc_hd__or4b_2)
+     1    0.002289    0.064130    0.334615    2.374608 v _055_/X (sky130_fd_sc_hd__or4b_2)
+                                                         _022_ (net)
+                      0.064130    0.000000    2.374608 v _056_/B1 (sky130_fd_sc_hd__a21o_2)
+     1    0.001783    0.022722    0.094617    2.469225 v _056_/X (sky130_fd_sc_hd__a21o_2)
+                                                         _003_ (net)
+                      0.022722    0.000000    2.469225 v _107_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.469225   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _107_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.056572    9.693429   library setup time
+                                              9.693429   data required time
+---------------------------------------------------------------------------------------------
+                                              9.693429   data required time
+                                             -2.469225   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.224204   slack (MET)
+
+
+Startpoint: _094_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: cursor_idx[0] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _094_/CLK (sky130_fd_sc_hd__dfxtp_2)
+    11    0.070020    0.267783    0.409177    0.409177 ^ _094_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         cursor_idx[0] (net)
+                      0.267783    0.000000    0.409177 ^ cursor_idx[0] (out)
+                                              0.409177   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.409177   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.340823   slack (MET)
+
+
+Startpoint: _095_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: cursor_idx[1] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _095_/CLK (sky130_fd_sc_hd__dfxtp_2)
+    10    0.066261    0.253809    0.399093    0.399093 ^ _095_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         cursor_idx[1] (net)
+                      0.253809    0.000000    0.399093 ^ cursor_idx[1] (out)
+                                              0.399093   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.399093   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.350907   slack (MET)
+
+
+Startpoint: _096_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: cursor_idx[2] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _096_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     7    0.049427    0.191230    0.353938    0.353938 ^ _096_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         cursor_idx[2] (net)
+                      0.191230    0.000000    0.353938 ^ cursor_idx[2] (out)
+                                              0.353938   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.353938   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.396062   slack (MET)
+
+
+Startpoint: _097_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: cursor_idx[3] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _097_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     6    0.042611    0.165910    0.335646    0.335646 ^ _097_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         cursor_idx[3] (net)
+                      0.165910    0.000000    0.335646 ^ cursor_idx[3] (out)
+                                              0.335646   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.335646   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.414354   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _102_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _086_/A (sky130_fd_sc_hd__and2_2)
+     1    0.001748    0.025616    0.107306    2.302951 ^ _086_/X (sky130_fd_sc_hd__and2_2)
+                                                         _012_ (net)
+                      0.025616    0.000000    2.302951 ^ _102_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.302951   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _102_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.027144    9.722856   library setup time
+                                              9.722856   data required time
+---------------------------------------------------------------------------------------------
+                                              9.722856   data required time
+                                             -2.302951   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.419904   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _103_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _088_/A (sky130_fd_sc_hd__and2_2)
+     1    0.001748    0.025616    0.107306    2.302951 ^ _088_/X (sky130_fd_sc_hd__and2_2)
+                                                         _013_ (net)
+                      0.025616    0.000000    2.302951 ^ _103_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.302951   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _103_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.027144    9.722856   library setup time
+                                              9.722856   data required time
+---------------------------------------------------------------------------------------------
+                                              9.722856   data required time
+                                             -2.302951   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.419904   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _104_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _090_/A (sky130_fd_sc_hd__and2_2)
+     1    0.001748    0.025616    0.107306    2.302951 ^ _090_/X (sky130_fd_sc_hd__and2_2)
+                                                         _014_ (net)
+                      0.025616    0.000000    2.302951 ^ _104_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.302951   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _104_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.027144    9.722856   library setup time
+                                              9.722856   data required time
+---------------------------------------------------------------------------------------------
+                                              9.722856   data required time
+                                             -2.302951   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.419904   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _105_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _092_/A (sky130_fd_sc_hd__and2_2)
+     1    0.001748    0.025616    0.107306    2.302951 ^ _092_/X (sky130_fd_sc_hd__and2_2)
+                                                         _015_ (net)
+                      0.025616    0.000000    2.302951 ^ _105_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.302951   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _105_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.027144    9.722856   library setup time
+                                              9.722856   data required time
+---------------------------------------------------------------------------------------------
+                                              9.722856   data required time
+                                             -2.302951   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.419904   slack (MET)
+
+
+Startpoint: _105_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[7] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _105_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.036058    0.141764    0.317970    0.317970 ^ _105_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[7] (net)
+                      0.141764    0.000000    0.317970 ^ led_state[7] (out)
+                                              0.317970   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317970   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432030   slack (MET)
+
+
+Startpoint: _103_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[5] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _103_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.036009    0.141583    0.317838    0.317838 ^ _103_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[5] (net)
+                      0.141583    0.000000    0.317838 ^ led_state[5] (out)
+                                              0.317838   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317838   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432162   slack (MET)
+
+
+Startpoint: _104_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[6] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _104_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.036009    0.141583    0.317838    0.317838 ^ _104_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[6] (net)
+                      0.141583    0.000000    0.317838 ^ led_state[6] (out)
+                                              0.317838   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317838   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432162   slack (MET)
+
+
+Startpoint: _102_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[4] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _102_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.035999    0.141546    0.317811    0.317811 ^ _102_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[4] (net)
+                      0.141546    0.000000    0.317811 ^ led_state[4] (out)
+                                              0.317811   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317811   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432189   slack (MET)
+
+
+Startpoint: _098_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[0] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _098_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.035882    0.141115    0.317495    0.317495 ^ _098_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[0] (net)
+                      0.141115    0.000000    0.317495 ^ led_state[0] (out)
+                                              0.317495   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317495   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432505   slack (MET)
+
+
+Startpoint: _099_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[1] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _099_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.035882    0.141115    0.317495    0.317495 ^ _099_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[1] (net)
+                      0.141115    0.000000    0.317495 ^ led_state[1] (out)
+                                              0.317495   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317495   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432505   slack (MET)
+
+
+Startpoint: _100_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[2] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _100_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.035882    0.141115    0.317495    0.317495 ^ _100_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[2] (net)
+                      0.141115    0.000000    0.317495 ^ led_state[2] (out)
+                                              0.317495   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317495   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432505   slack (MET)
+
+
+Startpoint: _101_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[3] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _101_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.035882    0.141115    0.317495    0.317495 ^ _101_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[3] (net)
+                      0.141115    0.000000    0.317495 ^ led_state[3] (out)
+                                              0.317495   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317495   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432505   slack (MET)
+
+
+Startpoint: _106_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: led_state[8] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                      0.150000    0.000000    0.000000 ^ _106_/CLK (sky130_fd_sc_hd__dfxtp_2)
+     2    0.035882    0.141115    0.317495    0.317495 ^ _106_/Q (sky130_fd_sc_hd__dfxtp_2)
+                                                         led_state[8] (net)
+                      0.141115    0.000000    0.317495 ^ led_state[8] (out)
+                                              0.317495   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                 -2.000000    7.750000   output external delay
+                                              7.750000   data required time
+---------------------------------------------------------------------------------------------
+                                              7.750000   data required time
+                                             -0.317495   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.432505   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _098_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _076_/B1 (sky130_fd_sc_hd__o21a_2)
+     1    0.001748    0.020592    0.072955    2.268600 ^ _076_/X (sky130_fd_sc_hd__o21a_2)
+                                                         _008_ (net)
+                      0.020592    0.000000    2.268600 ^ _098_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.268600   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _098_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.026686    9.723315   library setup time
+                                              9.723315   data required time
+---------------------------------------------------------------------------------------------
+                                              9.723315   data required time
+                                             -2.268600   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.454714   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _099_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _080_/B1 (sky130_fd_sc_hd__o21a_2)
+     1    0.001748    0.020592    0.072955    2.268600 ^ _080_/X (sky130_fd_sc_hd__o21a_2)
+                                                         _009_ (net)
+                      0.020592    0.000000    2.268600 ^ _099_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.268600   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _099_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.026686    9.723315   library setup time
+                                              9.723315   data required time
+---------------------------------------------------------------------------------------------
+                                              9.723315   data required time
+                                             -2.268600   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.454714   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _100_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _082_/B1 (sky130_fd_sc_hd__o21a_2)
+     1    0.001748    0.020592    0.072955    2.268600 ^ _082_/X (sky130_fd_sc_hd__o21a_2)
+                                                         _010_ (net)
+                      0.020592    0.000000    2.268600 ^ _100_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.268600   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _100_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.026686    9.723315   library setup time
+                                              9.723315   data required time
+---------------------------------------------------------------------------------------------
+                                              9.723315   data required time
+                                             -2.268600   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.454714   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _101_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _084_/B1 (sky130_fd_sc_hd__o21a_2)
+     1    0.001748    0.020592    0.072955    2.268600 ^ _084_/X (sky130_fd_sc_hd__o21a_2)
+                                                         _011_ (net)
+                      0.020592    0.000000    2.268600 ^ _101_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.268600   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _101_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.026686    9.723315   library setup time
+                                              9.723315   data required time
+---------------------------------------------------------------------------------------------
+                                              9.723315   data required time
+                                             -2.268600   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.454714   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _106_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _075_/B1_N (sky130_fd_sc_hd__a21boi_2)
+     9    0.019308    0.186090    0.155653    2.195645 ^ _075_/Y (sky130_fd_sc_hd__a21boi_2)
+                                                         _037_ (net)
+                      0.186090    0.000000    2.195645 ^ _093_/B1 (sky130_fd_sc_hd__o21a_2)
+     1    0.001748    0.020592    0.072955    2.268600 ^ _093_/X (sky130_fd_sc_hd__o21a_2)
+                                                         _016_ (net)
+                      0.020592    0.000000    2.268600 ^ _106_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.268600   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _106_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.026686    9.723315   library setup time
+                                              9.723315   data required time
+---------------------------------------------------------------------------------------------
+                                              9.723315   data required time
+                                             -2.268600   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.454714   slack (MET)
+
+
+Startpoint: clear_pulse (input port clocked by clk)
+Endpoint: _109_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     3    0.007868    0.032213    0.020861    2.020861 ^ clear_pulse (in)
+                                                         clear_pulse (net)
+                      0.032213    0.000000    2.020861 ^ _052_/A (sky130_fd_sc_hd__nor2_2)
+     2    0.003762    0.016829    0.022954    2.043815 v _052_/Y (sky130_fd_sc_hd__nor2_2)
+                                                         _021_ (net)
+                      0.016829    0.000000    2.043815 v _053_/D (sky130_fd_sc_hd__and4_2)
+     1    0.001783    0.027353    0.136687    2.180502 v _053_/X (sky130_fd_sc_hd__and4_2)
+                                                         _001_ (net)
+                      0.027353    0.000000    2.180502 v _109_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.180502   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _109_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.058218    9.691783   library setup time
+                                              9.691783   data required time
+---------------------------------------------------------------------------------------------
+                                              9.691783   data required time
+                                             -2.180502   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.511281   slack (MET)
+
+
+Startpoint: clear_pulse (input port clocked by clk)
+Endpoint: _108_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     3    0.007868    0.032213    0.020861    2.020861 ^ clear_pulse (in)
+                                                         clear_pulse (net)
+                      0.032213    0.000000    2.020861 ^ _054_/A_N (sky130_fd_sc_hd__and4b_2)
+     1    0.001783    0.028933    0.132774    2.153636 v _054_/X (sky130_fd_sc_hd__and4b_2)
+                                                         _000_ (net)
+                      0.028933    0.000000    2.153636 v _108_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.153636   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _108_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.058779    9.691221   library setup time
+                                              9.691221   data required time
+---------------------------------------------------------------------------------------------
+                                              9.691221   data required time
+                                             -2.153636   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.537586   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _110_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 v input external delay
+     9    0.014626    0.024000    0.015784    2.015785 v rst_n (in)
+                                                         rst_n (net)
+                      0.024000    0.000000    2.015785 v _051_/B (sky130_fd_sc_hd__and3_2)
+     1    0.001783    0.025603    0.115541    2.131326 v _051_/X (sky130_fd_sc_hd__and3_2)
+                                                         _002_ (net)
+                      0.025603    0.000000    2.131326 v _110_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.131326   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _110_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.057595    9.692405   library setup time
+                                              9.692405   data required time
+---------------------------------------------------------------------------------------------
+                                              9.692405   data required time
+                                             -2.131326   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.561079   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _096_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 v input external delay
+     9    0.014626    0.024000    0.015784    2.015785 v rst_n (in)
+                                                         rst_n (net)
+                      0.024000    0.000000    2.015785 v _069_/A (sky130_fd_sc_hd__and3_2)
+     1    0.001783    0.025589    0.102441    2.118225 v _069_/X (sky130_fd_sc_hd__and3_2)
+                                                         _006_ (net)
+                      0.025589    0.000000    2.118225 v _096_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.118225   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _096_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.057591    9.692410   library setup time
+                                              9.692410   data required time
+---------------------------------------------------------------------------------------------
+                                              9.692410   data required time
+                                             -2.118225   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.574185   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _095_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 v input external delay
+     9    0.014626    0.024000    0.015784    2.015785 v rst_n (in)
+                                                         rst_n (net)
+                      0.024000    0.000000    2.015785 v _065_/A (sky130_fd_sc_hd__and2_2)
+     1    0.001783    0.024716    0.099455    2.115239 v _065_/X (sky130_fd_sc_hd__and2_2)
+                                                         _005_ (net)
+                      0.024716    0.000000    2.115239 v _095_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.115239   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _095_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.057280    9.692719   library setup time
+                                              9.692719   data required time
+---------------------------------------------------------------------------------------------
+                                              9.692719   data required time
+                                             -2.115239   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.577480   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _097_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 v input external delay
+     9    0.014626    0.024000    0.015784    2.015785 v rst_n (in)
+                                                         rst_n (net)
+                      0.024000    0.000000    2.015785 v _071_/A (sky130_fd_sc_hd__and2_2)
+     1    0.001783    0.024716    0.099455    2.115239 v _071_/X (sky130_fd_sc_hd__and2_2)
+                                                         _007_ (net)
+                      0.024716    0.000000    2.115239 v _097_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.115239   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _097_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.057280    9.692719   library setup time
+                                              9.692719   data required time
+---------------------------------------------------------------------------------------------
+                                              9.692719   data required time
+                                             -2.115239   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.577480   slack (MET)
+
+
+Startpoint: rst_n (input port clocked by clk)
+Endpoint: _094_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                      0.150000    0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock network delay (ideal)
+                                  2.000000    2.000000 ^ input external delay
+     9    0.015421    0.057835    0.039992    2.039993 ^ rst_n (in)
+                                                         rst_n (net)
+                      0.057835    0.000000    2.039993 ^ _062_/C1 (sky130_fd_sc_hd__o211a_2)
+     1    0.001748    0.026966    0.081580    2.121572 ^ _062_/X (sky130_fd_sc_hd__o211a_2)
+                                                         _004_ (net)
+                      0.026966    0.000000    2.121572 ^ _094_/D (sky130_fd_sc_hd__dfxtp_2)
+                                              2.121572   data arrival time
+
+                      0.150000   10.000000   10.000000   clock clk (rise edge)
+                                  0.000000   10.000000   clock network delay (ideal)
+                                 -0.250000    9.750000   clock uncertainty
+                                  0.000000    9.750000   clock reconvergence pessimism
+                                              9.750000 ^ _094_/CLK (sky130_fd_sc_hd__dfxtp_2)
+                                 -0.027267    9.722733   library setup time
+                                              9.722733   data required time
+---------------------------------------------------------------------------------------------
+                                              9.722733   data required time
+                                             -2.121572   data arrival time
+---------------------------------------------------------------------------------------------
+                                              7.601161   slack (MET)
+
+
+
