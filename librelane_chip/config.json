@@ -1,0 +1,93 @@
+{
+  "DESIGN_NAME": "chip_top",
+  "VERILOG_FILES": [
+    "dir::../src/matrix3x3_latch_core.sv",
+    "dir::chip_top.sv"
+  ],
+  "CLOCK_PORT": "clk_pad",
+  "CLOCK_PERIOD": 20,
+  "PDK": "sky130A",
+  "RUN_LINTER": false,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [
+    0,
+    0,
+    951,
+    951
+  ],
+  "CORE_AREA": [
+    270,
+    270,
+    681,
+    681
+  ],
+  "PL_TARGET_DENSITY_PCT": 40,
+  "PAD_LEFS": [
+    "pdk_dir::sky130A/libs.ref/sky130_fd_io/lef/sky130_fd_io.lef",
+    "pdk_dir::sky130A/libs.ref/sky130_fd_io/lef/sky130_ef_io.lef"
+  ],
+  "PAD_GDS": [
+    "pdk_dir::sky130A/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds",
+    "pdk_dir::sky130A/libs.ref/sky130_fd_io/gds/sky130_ef_io.gds"
+  ],
+  "PAD_VERILOG_MODELS": [
+    "pdk_dir::sky130A/libs.ref/sky130_fd_io/verilog/sky130_ef_io.v"
+  ],
+  "PAD_LIBS": {
+    "*tt_025C_1v80": [
+      "pdk_dir::sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_wrapped_tt_tt_025C_1v80_3v30.lib"
+    ]
+  },
+  "PAD_CORNER": [
+    "sky130_ef_io__corner_pad"
+  ],
+  "PAD_FILLERS": [
+    "sky130_ef_io__com_bus_slice_20um",
+    "sky130_ef_io__com_bus_slice_10um",
+    "sky130_ef_io__com_bus_slice_5um",
+    "sky130_ef_io__com_bus_slice_1um"
+  ],
+  "PAD_SITE_NAME": "padsite",
+  "PAD_CORNER_SITE_NAME": "cornersite",
+  "PAD_FAKE_SITES": {
+    "padsite": [
+      1,
+      197.965
+    ],
+    "cornersite": [
+      200,
+      204
+    ]
+  },
+  "PAD_EDGE_SPACING": 0,
+  "PAD_WEST": [
+    "pad_vccd",
+    "pad_clk",
+    "pad_rst_n",
+    "pad_move",
+    "pad_place1",
+    "pad_clear"
+  ],
+  "PAD_NORTH": [
+    "pad_cursor0",
+    "pad_cursor1",
+    "pad_cursor2",
+    "pad_cursor3",
+    "pad_vddio"
+  ],
+  "PAD_EAST": [
+    "pad_led0",
+    "pad_led1",
+    "pad_led2",
+    "pad_led3",
+    "pad_led4",
+    "pad_vssio"
+  ],
+  "PAD_SOUTH": [
+    "pad_led5",
+    "pad_led6",
+    "pad_led7",
+    "pad_led8",
+    "pad_vssd"
+  ]
+}

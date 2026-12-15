@@ -1,0 +1,312 @@
+### 1. step PadRing (python)
+/home/arch32/librelane-venv/lib/python3.14/site-packages/librelane/steps/openroad.py
+1217:class PadRing(OpenROADStep):
+1218-    """
+1219-    Assembles a pad ring on a floor-planned ODB file using OpenROAD's built-in pad placer.
+1220-    """
+1221-
+1222-    id = "OpenROAD.PadRing"
+1223-    name = "Pad Ring Generation"
+1224-
+1225-    config_vars = OpenROADStep.config_vars + [
+1226-        Variable(
+1227-            "PDN_CONNECT_MACROS_TO_GRID",
+1228-            bool,
+1229-            "Enables the connection of macros to the top level power grid.",
+1230-            default=True,
+1231-            deprecated_names=["FP_PDN_ENABLE_MACROS_GRID"],
+1232-        ),
+1233-        Variable(
+1234-            "PDN_MACRO_CONNECTIONS",
+1235-            Optional[List[str]],
+1236-            "Specifies explicit power connections of internal macros to the top level power grid, in the format: regex matching macro instance names, power domain vdd and ground net names, and macro vdd and ground pin names `<instance_name_rx> <vdd_net> <gnd_net> <vdd_pin> <gnd_pin>`.",
+1237-            deprecated_names=[("FP_PDN_MACRO_HOOKS", pdn_macro_migrator)],
+1238-        ),
+1239-        Variable(
+1240-            "PDN_ENABLE_GLOBAL_CONNECTIONS",
+1241-            bool,
+1242-            "Enables the creation of global connections in PDN generation.",
+1243-            default=True,
+1244-            deprecated_names=["FP_PDN_ENABLE_GLOBAL_CONNECTIONS"],
+1245-        ),
+1246-        Variable(
+1247-            "PAD_CFG",
+1248-            Optional[Path],
+1249-            "A custom pad configuration file. If not provided, the default pad config will be used.",
+1250-        ),
+1251-        Variable(
+1252-            "PAD_SOUTH",
+1253-            Optional[List[str]],
+1254-            "The pad instance names for the south pad row.",
+1255-        ),
+1256-        Variable(
+1257-            "PAD_EAST",
+1258-            Optional[List[str]],
+1259-            "The pad instance names for the east pad row.",
+1260-        ),
+1261-        Variable(
+1262-            "PAD_NORTH",
+1263-            Optional[List[str]],
+1264-            "The pad instance names for the north pad row.",
+1265-        ),
+1266-        Variable(
+1267-            "PAD_WEST",
+1268-            Optional[List[str]],
+1269-            "The pad instance names for the west pad row.",
+1270-        ),
+1271-    ]
+1272-
+1273-    def get_script_path(self):
+1274-        return os.path.join(get_script_dir(), "openroad", "pad.tcl")
+1275-
+1276-    def run(self, state_in: State, **kwargs) -> Tuple[ViewsUpdate, MetricsUpdate]:
+1277-        kwargs, env = self.extract_env(kwargs)
+1278-        if self.config["PAD_CFG"] is None:
+1279-            env["PAD_CFG"] = os.path.join(
+1280-                get_script_dir(), "openroad", "common", "pad_cfg.tcl"
+1281-            )
+1282-            info(f"'PAD_CFG' not explicitly set, setting it to {env['PAD_CFG']}…")
+1283-
+1284-        return super().run(state_in, env=env, **kwargs)
+1285-
+1286-
+1287-@Step.factory.register()
+1288-class IOPlacement(OpenROADStep):
+1289-    """
+1290-    Places I/O pins on a floor-planned ODB file using OpenROAD's built-in placer.
+1291-
+1292-    If ``IO_PIN_ORDER_CFG`` is not ``None``, this step is skipped (for
+1293-    compatibility with OpenLane.)
+1294-    """
+1295-
+1296-    id = "OpenROAD.IOPlacement"
+1297-    name = "I/O Placement"
+
+### 2. skrip tcl yang memakai pad
+zsh: no matches found: --include=*.tcl
+
+### 3. gpiov2_pad_wrapped (verilog lengkap)
+module sky130_ef_io__gpiov2_pad_wrapped (IN_H, PAD_A_NOESD_H, PAD_A_ESD_0_H, PAD_A_ESD_1_H,
+    PAD, DM, HLD_H_N, IN, INP_DIS, IB_MODE_SEL, ENABLE_H, ENABLE_VDDA_H,
+    ENABLE_INP_H, OE_N, TIE_HI_ESD, TIE_LO_ESD, SLOW, VTRIP_SEL, HLD_OVR,
+    ANALOG_EN, ANALOG_SEL, ENABLE_VDDIO, ENABLE_VSWITCH_H, ANALOG_POL, OUT,
+    AMUXBUS_A, AMUXBUS_B, VSSA, VDDA, VSWITCH, VDDIO_Q, VCCHIB, VDDIO, VCCD,
+    VSSIO, VSSD, VSSIO_Q 
+    );
+
+input OUT;  		
+input OE_N;  		
+input HLD_H_N;		
+input ENABLE_H;
+input ENABLE_INP_H;	
+input ENABLE_VDDA_H;	
+input ENABLE_VSWITCH_H;	
+input ENABLE_VDDIO;	
+input INP_DIS;		
+input IB_MODE_SEL;
+input VTRIP_SEL;	
+input SLOW;		
+input HLD_OVR;		
+input ANALOG_EN;	
+input ANALOG_SEL;	
+input ANALOG_POL;	
+input [2:0] DM;		
+
+inout VDDIO;	
+inout VDDIO_Q;	
+inout VDDA;
+inout VCCD;
+inout VSWITCH;
+inout VCCHIB;
+inout VSSA;
+inout VSSD;
+inout VSSIO_Q;
+inout VSSIO;
+
+inout PAD;
+inout PAD_A_NOESD_H,PAD_A_ESD_0_H,PAD_A_ESD_1_H;
+inout AMUXBUS_A;
+inout AMUXBUS_B;
+
+output IN;
+output IN_H;
+output TIE_HI_ESD, TIE_LO_ESD;
+
+// Instantiate original version with metal4-only power bus
+sky130_fd_io__top_gpiov2 gpiov2_base (
+    .IN_H(IN_H),
+    .PAD_A_NOESD_H(PAD_A_NOESD_H),
+    .PAD_A_ESD_0_H(PAD_A_ESD_0_H),
+    .PAD_A_ESD_1_H(PAD_A_ESD_1_H),
+    .PAD(PAD),
+    .DM(DM),
+    .HLD_H_N(HLD_H_N),
+    .IN(IN),
+    .INP_DIS(INP_DIS),
+    .IB_MODE_SEL(IB_MODE_SEL),
+    .ENABLE_H(ENABLE_H),
+    .ENABLE_VDDA_H(ENABLE_VDDA_H),
+    .ENABLE_INP_H(ENABLE_INP_H),
+    .OE_N(OE_N),
+    .TIE_HI_ESD(TIE_HI_ESD),
+    .TIE_LO_ESD(TIE_LO_ESD),
+    .SLOW(SLOW),
+    .VTRIP_SEL(VTRIP_SEL),
+    .HLD_OVR(HLD_OVR),
+    .ANALOG_EN(ANALOG_EN),
+    .ANALOG_SEL(ANALOG_SEL),
+    .ENABLE_VDDIO(ENABLE_VDDIO),
+    .ENABLE_VSWITCH_H(ENABLE_VSWITCH_H),
+    .ANALOG_POL(ANALOG_POL),
+    .OUT(OUT),
+    .AMUXBUS_A(AMUXBUS_A),
+    .AMUXBUS_B(AMUXBUS_B),
+    .VSSA(VSSA),
+    .VDDA(VDDA),
+    .VSWITCH(VSWITCH),
+    .VDDIO_Q(VDDIO_Q),
+    .VCCHIB(VCCHIB),
+    .VDDIO(VDDIO),
+    .VCCD(VCCD),
+    .VSSIO(VSSIO),
+    .VSSD(VSSD),
+    .VSSIO_Q(VSSIO_Q) 
+);
+
+endmodule
+
+### 4. port pad daya
+module sky130_ef_io__vssd_lvc_pad (AMUXBUS_A, AMUXBUS_B,
+	DRN_LVC1, DRN_LVC2, SRC_BDY_LVC1, SRC_BDY_LVC2, BDY2_B2B,
+	VSSA, VDDA, VSWITCH, VDDIO_Q, VCCHIB, VDDIO, VCCD,
+	VSSIO, VSSD, VSSD_PAD, VSSIO_Q
+);
+module sky130_ef_io__vddio_hvc_pad (AMUXBUS_A, AMUXBUS_B, DRN_HVC,
+	SRC_BDY_HVC,VSSA, VDDA, VSWITCH, VDDIO_Q, VCCHIB, VDDIO,
+	VDDIO_PAD, VCCD, VSSIO, VSSD, VSSIO_Q
+);
+module sky130_ef_io__vssio_hvc_pad (AMUXBUS_A, AMUXBUS_B, DRN_HVC,
+	SRC_BDY_HVC,VSSA, VDDA, VSWITCH, VDDIO_Q, VCCHIB, VDDIO, VCCD,
+	VSSIO, VSSIO_PAD, VSSD, VSSIO_Q
+);
+
+### 5. pin LEF gpiov2_pad_wrapped
+  CLASS PAD INOUT ;
+  SIZE 80.000 BY 210.965 ;
+  PIN AMUXBUS_A
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+  PIN AMUXBUS_B
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+  PIN ANALOG_EN
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN ANALOG_POL
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN ANALOG_SEL
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN DM[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN DM[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN DM[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN ENABLE_H
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN ENABLE_INP_H
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN ENABLE_VDDA_H
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN ENABLE_VDDIO
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN ENABLE_VSWITCH_H
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN HLD_H_N
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN HLD_OVR
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN IB_MODE_SEL
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN IN
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+  PIN IN_H
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+  PIN INP_DIS
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN OE_N
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN OUT
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN PAD
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+  PIN PAD_A_ESD_0_H
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+  PIN PAD_A_ESD_1_H
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+  PIN PAD_A_NOESD_H
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+  PIN SLOW
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+  PIN TIE_HI_ESD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+  PIN TIE_LO_ESD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+  PIN VCCD
+    DIRECTION INOUT ;
+    USE POWER ;
+  PIN VCCHIB
+    DIRECTION INOUT ;
+    USE POWER ;
+  PIN VDDA
+    DIRECTION INOUT ;
+    USE POWER ;
+  PIN VDDIO
+    DIRECTION INOUT ;
+    USE POWER ;
+  PIN VDDIO_Q
+    DIRECTION INOUT ;
+    USE POWER ;
+  PIN VSSA
+    DIRECTION INOUT ;
+    USE GROUND ;
+  PIN VSSD
+    DIRECTION INOUT ;
+    USE GROUND ;
+  PIN VSSIO
+    DIRECTION INOUT ;
+    USE GROUND ;
+  PIN VSSIO_Q
+    DIRECTION INOUT ;
+    USE GROUND ;
+  PIN VSWITCH
+    DIRECTION INOUT ;
+    USE POWER ;
+  PIN VTRIP_SEL
+    DIRECTION INPUT ;
+    USE SIGNAL ;

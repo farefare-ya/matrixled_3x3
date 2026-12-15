@@ -1,0 +1,5 @@
+VCD info: dumpfile dump_top.vcd opened for output.
+----------------------------------------
+WRAPPER TB RESULT: PASS
+----------------------------------------
+tb/tb_matrix3x3_fpga_top.sv:69: $finish called at 1865000 (1ps)

@@ -11,8 +11,12 @@ module tb_matrix3x3_latch_core;
     logic [8:0] led_state;
 
     // Golden reference model registers
-    logic [3:0] exp_cursor;
-    logic [8:0] exp_led;
+    logic [3:0]  exp_cursor;
+    logic [8:0]  exp_led;
+    logic [14:0] py_vectors [0:16]; // 17 vectors from golden_model.py
+    logic [1:0]  py_op;
+    logic [3:0]  py_cursor;
+    logic [8:0]  py_led;
 
     // Error & coverage tracking
     int error_count;
@@ -23,13 +27,13 @@ module tb_matrix3x3_latch_core;
 
     // Instantiate DUT (Design Under Test)
     matrix3x3_latch_core dut (
-        .clk        (clk),
-        .rst_n      (rst_n),
-        .move_pulse (move_pulse),
+        .clk         (clk),
+        .rst_n       (rst_n),
+        .move_pulse  (move_pulse),
         .place1_pulse(place1_pulse),
-        .clear_pulse(clear_pulse),
-        .cursor_idx (cursor_idx),
-        .led_state  (led_state)
+        .clear_pulse (clear_pulse),
+        .cursor_idx  (cursor_idx),
+        .led_state   (led_state)
     );
 
     // 100 MHz clock (10 ns period)
@@ -79,14 +83,14 @@ module tb_matrix3x3_latch_core;
     endtask
 
     task automatic check_outputs(input string tag);
-    @(posedge clk);   // DUT mengeluarkan hasil 1 clock setelah tepi pencuplikan
-    #1;               // jeda kecil setelah NBA selesai
-    if (cursor_idx !== exp_cursor || led_state !== exp_led) begin
-        error_count++;
-        $display("[FAIL] t=%0t (%s): cursor=%0d (exp %0d), led=%b (exp %b)",
-                 $time, tag, cursor_idx, exp_cursor, led_state, exp_led);
-    end
-endtask
+        @(posedge clk);   // DUT outputs result 1 clock after sampling edge
+        #1;               // Small delay after NBA finishes
+        if (cursor_idx !== exp_cursor || led_state !== exp_led) begin
+            error_count++;
+            $display("[FAIL] t=%0t (%s): cursor=%0d (exp %0d), led=%b (exp %b)",
+                     $time, tag, cursor_idx, exp_cursor, led_state, exp_led);
+        end
+    endtask
 
     // Monitor FSM internal states for coverage reporting
     always @(posedge clk) begin
@@ -103,19 +107,19 @@ endtask
         end
     end
 
-    // Directed + randomized test sequence
+    // Directed + Python golden vector + randomized test sequence
     initial begin
-        rst_n        = 1'b0;
-        move_pulse   = 1'b0;
-        place1_pulse = 1'b0;
-        clear_pulse  = 1'b0;
-        exp_cursor   = 4'd0;
-        exp_led      = 9'b000000000;
-        error_count  = 0;
-        seen_s_idle  = 0;
-        seen_s_move  = 0;
-        seen_s_latch1= 0;
-        seen_s_clear = 0;
+        rst_n         = 1'b0;
+        move_pulse    = 1'b0;
+        place1_pulse  = 1'b0;
+        clear_pulse   = 1'b0;
+        exp_cursor    = 4'd0;
+        exp_led       = 9'b000000000;
+        error_count   = 0;
+        seen_s_idle   = 0;
+        seen_s_move   = 0;
+        seen_s_latch1 = 0;
+        seen_s_clear  = 0;
 
         // 1. Hold reset and release
         repeat (3) @(posedge clk);
@@ -124,23 +128,51 @@ endtask
         check_outputs("after reset release");
 
         // 2. Latch LED 0, move to LED 4, latch LED 4, wrap around to LED 8, latch LED 8
-        do_place_1(); // idx 0 -> 1
-        repeat (4) do_move(); // idx 0 -> 4
-        do_place_1(); // idx 4 -> 1
-        repeat (4) do_move(); // idx 4 -> 8
-        do_place_1(); // idx 8 -> 1
+        do_place_1();           // idx 0 -> 1
+        repeat (4) do_move();   // idx 0 -> 4
+        do_place_1();           // idx 4 -> 1
+        repeat (4) do_move();   // idx 4 -> 8
+        do_place_1();           // idx 8 -> 1
 
         // 3. Wrap cursor from 8 back to 0 and re-latching an already-1 bit should stay 1
-        do_move();    // idx 8 -> 0 (wrap check)
-        do_place_1(); // idx 0 is already 1, stays 1
+        do_move();              // idx 8 -> 0 (wrap check)
+        do_place_1();           // idx 0 is already 1, stays 1
 
         // 4. Clear all LEDs and return cursor to 0
         do_clear();
 
+        // 4b. Verify against Python golden_model.py vectors (17 vectors)
+        $readmemb("golden_vectors.mem", py_vectors);
+        for (int i = 0; i < 17; i++) begin
+            {py_op, py_cursor, py_led} = py_vectors[i];
+
+            case (py_op)
+                2'b00: do_move();
+                2'b01: do_place_1();
+                2'b10: do_clear();
+                2'b11: begin
+                    @(negedge clk);
+                    rst_n = 1'b0;
+                    repeat (2) @(posedge clk);
+                    @(negedge clk);
+                    rst_n = 1'b1;
+                    exp_cursor = 4'd0;
+                    exp_led    = 9'b0;
+                    check_outputs("python vector reset");
+                end
+            endcase
+
+            if (cursor_idx !== py_cursor || led_state !== py_led) begin
+                error_count++;
+                $display("[FAIL] Python vector %0d: got cursor=%0d led=%b, exp cursor=%0d led=%b",
+                         i, cursor_idx, led_state, py_cursor, py_led);
+            end
+        end
+
         // 5. Randomized stress test
         for (int i = 0; i < 40; i++) begin
             int op;
-	op = $urandom_range(0, 9);
+            op = $urandom_range(0, 9);
             if (op < 5) begin
                 do_move();
             end else if (op < 9) begin

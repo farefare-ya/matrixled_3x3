@@ -1,0 +1,901 @@
+### flow.py pad_variables
+        "FALLBACK_SDC",
+        Path,
+        "A fallback SDC file for when a step-specific SDC file is not defined.",
+        deprecated_names=["FALLBACK_SDC_FILE", "BASE_SDC_FILE", "SDC_FILE"],
+        default=Path(os.path.join(get_script_dir(), "base.sdc")),
+    ),
+]
+
+pad_variables = [
+    Variable(
+        "PAD_LIBS",
+        Optional[Dict[str, List[Path]]],
+        "A map from corner patterns to a list of associated liberty files. Exactly one entry must match the `DEFAULT_CORNER`.",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_LEFS",
+        Optional[List[Path]],
+        "Path(s) to IO pad LEF file(s).",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_GDS",
+        Optional[List[Path]],
+        "Path(s) to IO pad GDS file(s).",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_VERILOG_MODELS",
+        Optional[List[Path]],
+        "Path(s) to IO pads' Verilog model(s)",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_SPICE_MODELS",
+        Optional[List[Path]],
+        "Path(s) to IO pads' SPICE model(s)",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_CDLS",
+        Optional[List[Path]],
+        description="A circuit-design language view of the io pad library.",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_CORNER",
+        Optional[List[str]],
+        "The pad corner cell.",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_FILLERS",
+        Optional[List[str]],
+        "A list of pad filler cells.",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_SITE_NAME",
+        Optional[str],
+        "Name of the pad site.",
+        units="µm",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_CORNER_SITE_NAME",
+        Optional[str],
+        "Name of the corner site.",
+        units="µm",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_FAKE_SITES",
+        Optional[Dict[str, Tuple[Decimal, Decimal]]],
+        "A dict of fake pad sites and their width and height tuple. Use this if the LEF does not include the site definitions for the IO pads.",
+        units="µm",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_BONDPAD_NAME",
+        Optional[str],
+        "Name of the bondpad cell, if empty, bondpads won't be placed.",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_BONDPAD_WIDTH",
+        Optional[Decimal],
+        "Width of the bondpad.",
+        units="µm",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_BONDPAD_HEIGHT",
+        Optional[Decimal],
+        "Height of the bondpad.",
+        units="µm",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_BONDPAD_OFFSETS",
+        Optional[Dict[str, Tuple[Decimal, Decimal]]],
+        "A dict of pad master names or regular expressions to their bondpad (offset_x, offset_y) tuple.",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_PLACE_IO_TERMINALS",
+        Optional[List[str]],
+        "Place I/O terminals for these master/pin combinations.",
+        pdk=True,
+    ),
+    Variable(
+        "PAD_EDGE_SPACING",
+        Optional[Decimal],
+        "Distance from the padring to the die boundary. Used to account for the sealring when placing the pads.",
+        default=0,
+        units="µm",
+        pdk=True,
+    ),
+]
+
+flow_common_variables = pdk_variables + scl_variables + option_variables + pad_variables
+
+### config.py (penanganan pad)
+        values in the base ``Config`` object.
+
+        All values, including those in the base ``Config`` object and in
+        ``other_inputs``, will be re-validated.
+
+        :param config_vars: A list of configuration variables to include and
+            validate.
+        :param other_inputs: A mapping of other inputs.
+        :returns: The new ``Config`` object
+        """
+        incremental_pdk_vars = [variable for variable in config_vars if variable.pdk]
+
+        mutable, _, _, _ = self.__get_pdk_config(
+            self["PDK"],
+            self["STD_CELL_LIBRARY"],
+            self.get("PAD_CELL_LIBRARY", None),
+            self["PDK_ROOT"],
+            incremental_pdk_vars,
+        )
+
+        mutable.update(self)
+        mutable.update(other_inputs)
+
+        processed, design_warnings, design_errors = Config.__process_variable_list(
+            mutable,
+            config_vars,
+                    "The pdk_root argument is required as Ciel is not installed."
+                )
+
+        return os.path.abspath(pdk_root)
+
+    @staticmethod
+    @lru_cache(1, True)
+    def __get_pdk_raw(
+        pdk_root: str, pdk: str, scl: Optional[str], pad: Optional[str]
+    ) -> Tuple[GenericImmutableDict[str, Any], str, str, Optional[str]]:
+        pdk_config: GenericDict[str, Any] = GenericDict(
+            {
+                SpecialKeys.pdk_root: pdk_root,
+                SpecialKeys.pdk: pdk,
+            }
+        )
+
+        if scl is not None:
+            pdk_config[SpecialKeys.scl] = scl
+
+            # HACK: Prevent loading default SCL cfg vars for old openlane PDK
+            # configs
+            # For more info: https://github.com/librelane/librelane/issues/932
+            pdk_config["STD_CELL_LIBRARY_OPT"] = scl
+
+        if pad is not None:
+            pdk_config[SpecialKeys.pad] = pad
+
+        pdkpath = os.path.join(pdk_root, pdk)
+        if not os.path.exists(pdkpath):
+            matches = sorted(glob(f"{pdkpath}*"))
+            errors = [f"The PDK {pdk} was not found."]
+            warnings = []
+            for match in matches:
+                basename = os.path.basename(match)
+                warnings.append(f"A similarly-named PDK was found: {basename}")
+            raise InvalidConfig("PDK configuration", warnings, errors)
+
+        pdk_config_path = os.path.join(pdkpath, "libs.tech", "librelane", "config.tcl")
+        if not os.path.exists(pdk_config_path):
+            pdk_config_path_alt = os.path.join(
+                pdkpath, "libs.tech", "openlane", "config.tcl"
+            )
+            if not os.path.exists(pdk_config_path_alt):
+                raise InvalidConfig(
+                    "PDk configuration",
+                    [],
+                    [
+                        f"Neither '{pdk_config_path}' nor '{pdk_config_path_alt} were found.'"
+                    ],
+                )
+            pdk_config_path = pdk_config_path_alt
+
+        pdk_env = TclUtils._eval_env(
+            pdk_config,
+            open(pdk_config_path, encoding="utf8").read(),
+        )
+
+        scl = pdk_env.get("STD_CELL_LIBRARY", None)
+        assert (
+            scl is not None
+        ), "Fatal error: STD_CELL_LIBRARY default value not set by PDK."
+
+        scl_config_path = os.path.join(
+            pdkpath, "libs.tech", "librelane", scl, "config.tcl"
+        )
+        if not os.path.exists(scl_config_path):
+            scl_config_path_alt = os.path.join(
+                pdkpath, "libs.tech", "openlane", scl, "config.tcl"
+            )
+            if not os.path.exists(scl_config_path_alt):
+                raise InvalidConfig(
+                    "PDK configuration",
+                    [],
+                    [
+                        f"Neither '{scl_config_path}' nor '{scl_config_path_alt} were found.'"
+                    ],
+                )
+            scl_config_path = scl_config_path_alt
+
+        full_env = migrate_old_config(
+
+### SITE di LEF pad
+
+### file lib pad
+sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ff_100C_1v95_5v50.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ff_n40C_1v95_5v50.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ff_n40C_1v95_5v50_nointpwr.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ss_100C_1v65_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ss_100C_1v95_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ss_100C_1v95_1v95.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ss_n40C_1v65_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ss_n40C_1v95_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ff_ss_n40C_1v95_1v95.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ff_100C_1v40_5v50.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ff_100C_1v60_5v50.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ff_n40C_1v35_5v50.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ff_n40C_1v60_5v50.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ss_100C_1v40_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ss_100C_1v60_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ss_100C_1v60_3v00.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ss_n40C_1v35_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ss_n40C_1v40_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ss_n40C_1v60_1v65.lib
+sky130_ef_io__gpiov2_pad_wrapped_ss_ss_n40C_1v60_1v65_nointpwr.lib
+sky130_ef_io__gpiov2_pad_wrapped_tt_tt_025C_1v80_3v30.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_100C_1v95_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_n40C_1v95_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_100C_1v40_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_100C_1v60_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_100C_1v60_3v00_3v00.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_n40C_1v40_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_n40C_1v60_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped3_pad_tt_025C_1v80_3v30_3v30.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_100C_1v95_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_100C_1v40_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_100C_1v60_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_n40C_1v40_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_n40C_1v60_1v65_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_100C_1v95_5v50_5v50.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_100C_1v40_1v65_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_100C_1v60_1v65_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_n40C_1v40_1v65_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_n40C_1v60_1v65_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vdda_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_100C_1v95_5v50_5v50.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_100C_1v40_1v65_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_100C_1v60_1v65_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_n40C_1v40_1v65_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_n40C_1v60_1v65_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_100C_1v95_5v50_5v50.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_100C_1v40_1v65_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_100C_1v60_1v65_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_n40C_1v40_1v65_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_n40C_1v60_1v65_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vssa_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_100C_1v95_5v50.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_n40C_1v95_5v50.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_100C_1v40_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_100C_1v45_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_100C_1v60_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_100C_1v60_3v00.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_100C_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_n40C_1v40_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_n40C_1v45_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_n40C_1v60_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_ss_n40C_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_tt_025C_1v80_3v30.lib
+sky130_ef_io__vssd_lvc_clamped3_pad_tt_100C_1v80_3v30.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_100C_1v95_5v50.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_n40C_1v95_5v50.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_100C_1v40_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_100C_1v45_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_100C_1v60_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_100C_1v60_3v00.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_100C_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_n40C_1v40_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_n40C_1v45_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_n40C_1v60_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vssd_lvc_clamped_pad_ss_n40C_1v95_1v95.lib
+sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib
+sky130_ef_io__vssd_lvc_clamped_pad_tt_100C_1v80_3v30.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_100C_1v95_5v50_5v50.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_n40C_1v95_5v50_5v50.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_100C_1v40_1v65_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_100C_1v60_1v65_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_100C_1v60_3v00_3v00.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_n40C_1v35_1v65_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_n40C_1v40_1v65_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_n40C_1v60_1v65_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib
+sky130_fd_io__top_amuxsplitv2_ff_ff_100C_1v95_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ff_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_amuxsplitv2_ff_ff_n40C_1v95_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ff_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_amuxsplitv2_ff_ss_100C_1v65_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ff_ss_100C_1v95_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ff_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_amuxsplitv2_ff_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ff_ss_n40C_1v95_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ff_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_amuxsplitv2_ss_ff_100C_1v40_5v50.lib
+sky130_fd_io__top_amuxsplitv2_ss_ff_100C_1v60_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ss_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_amuxsplitv2_ss_ff_n40C_1v35_5v50.lib
+sky130_fd_io__top_amuxsplitv2_ss_ff_n40C_1v60_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ss_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_amuxsplitv2_ss_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ss_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ss_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_amuxsplitv2_ss_ss_n40C_1v35_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ss_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_amuxsplitv2_ss_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_amuxsplitv2_tt_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_analog_pad_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_analog_pad_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_analog_pad_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_analog_pad_ff_n40C_1v35_5v50.lib
+sky130_fd_io__top_analog_pad_ff_n40C_1v40_5v50.lib
+sky130_fd_io__top_analog_pad_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_analog_pad_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_analog_pad_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_analog_pad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_analog_pad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_analog_pad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_analog_pad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_analog_pad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_analog_pad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_analog_pad_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_analog_pad_ss_100C_1v45_1v65.lib
+sky130_fd_io__top_analog_pad_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_analog_pad_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_analog_pad_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_analog_pad_ss_100C_1v65_1v65.lib
+sky130_fd_io__top_analog_pad_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_analog_pad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_analog_pad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_analog_pad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_analog_pad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_analog_pad_ss_n40C_1v35_1v65.lib
+sky130_fd_io__top_analog_pad_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_analog_pad_ss_n40C_1v45_1v65.lib
+sky130_fd_io__top_analog_pad_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_analog_pad_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_analog_pad_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_analog_pad_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_analog_pad_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_analog_pad_tt_100C_1v80_3v30.lib
+sky130_fd_io__top_gpiov2_ff_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_gpiov2_ff_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_gpiov2_ff_ff_n40C_1v95_5v50_nointpwr.lib
+sky130_fd_io__top_gpiov2_ff_ss_100C_1v65_1v65.lib
+sky130_fd_io__top_gpiov2_ff_ss_100C_1v95_1v65.lib
+sky130_fd_io__top_gpiov2_ff_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_gpiov2_ff_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_gpiov2_ff_ss_n40C_1v95_1v65.lib
+sky130_fd_io__top_gpiov2_ff_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_gpiov2_ss_ff_100C_1v40_5v50.lib
+sky130_fd_io__top_gpiov2_ss_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_gpiov2_ss_ff_n40C_1v35_5v50.lib
+sky130_fd_io__top_gpiov2_ss_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_gpiov2_ss_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_gpiov2_ss_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_gpiov2_ss_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_gpiov2_ss_ss_n40C_1v35_1v65.lib
+sky130_fd_io__top_gpiov2_ss_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_gpiov2_ss_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_gpiov2_ss_ss_n40C_1v60_1v65_nointpwr.lib
+sky130_fd_io__top_gpiov2_tt_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_gpiovrefv2_ff_ff_100C_1v95_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ff_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_gpiovrefv2_ff_ff_n40C_1v95_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ff_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_gpiovrefv2_ff_ss_100C_1v65_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ff_ss_100C_1v95_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ff_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_gpiovrefv2_ff_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ff_ss_n40C_1v95_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ff_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_gpiovrefv2_ss_ff_100C_1v40_5v50.lib
+sky130_fd_io__top_gpiovrefv2_ss_ff_100C_1v60_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ss_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_gpiovrefv2_ss_ff_n40C_1v35_5v50.lib
+sky130_fd_io__top_gpiovrefv2_ss_ff_n40C_1v60_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ss_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_gpiovrefv2_ss_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ss_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ss_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_gpiovrefv2_ss_ss_n40C_1v35_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ss_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_gpiovrefv2_ss_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_gpiovrefv2_tt_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_100C_1v95_5v50_5v50.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_n40C_1v95_5v50_5v50.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_ground_hvc_wpad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_100C_1v40_1v65_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_100C_1v60_1v65_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_100C_1v60_3v00_3v00.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_n40C_1v35_1v65_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_n40C_1v40_1v65_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_n40C_1v60_1v65_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_ground_hvc_wpad_tt_025C_1v80_3v30_3v30.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_100C_1v45_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_n40C_1v35_1v65_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_n40C_1v45_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_ground_lvc_wpad_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_ground_lvc_wpad_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_ground_lvc_wpad_tt_100C_1v80_3v30.lib
+sky130_fd_io__top_hvclamp_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_hvclamp_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_hvclamp_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_hvclamp_ss_100C_1v45_1v65.lib
+sky130_fd_io__top_hvclamp_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_hvclamp_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_hvclamp_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_hvclamp_ss_n40C_1v45_1v65.lib
+sky130_fd_io__top_hvclamp_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_hvclamp_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_hvclamp_tt_100C_1v80_3v30.lib
+sky130_fd_io__top_hvclampv2_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_ff_100C_1v95_5v50_5v50.lib
+sky130_fd_io__top_hvclampv2_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_ff_n40C_1v95_5v50_5v50.lib
+sky130_fd_io__top_hvclampv2_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_hvclampv2_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_hvclampv2_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_hvclampv2_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_hvclampv2_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_hvclampv2_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_hvclampv2_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_100C_1v40_1v65_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_100C_1v60_1v65_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_100C_1v60_3v00_3v00.lib
+sky130_fd_io__top_hvclampv2_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_hvclampv2_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_hvclampv2_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_hvclampv2_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_hvclampv2_ss_n40C_1v35_1v65_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_n40C_1v40_1v65_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_n40C_1v60_1v65_1v65.lib
+sky130_fd_io__top_hvclampv2_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_hvclampv2_tt_025C_1v80_3v30_3v30.lib
+sky130_fd_io__top_lvc_b2b_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_lvc_b2b_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_lvc_b2b_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_lvc_b2b_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_lvc_b2b_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_lvc_b2b_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_lvc_b2b_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_lvc_b2b_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_lvc_b2b_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_lvc_b2b_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_lvc_b2b_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_100C_1v45_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_lvc_b2b_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_lvc_b2b_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_lvc_b2b_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_lvc_b2b_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_lvc_b2b_ss_n40C_1v35_1v65_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_n40C_1v45_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_lvc_b2b_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_lvc_b2b_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_lvc_b2b_tt_100C_1v80_3v30.lib
+sky130_fd_io__top_lvclamp_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_lvclamp_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_lvclamp_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_lvclamp_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_lvclamp_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_lvclamp_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_lvclamp_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_lvclamp_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_lvclamp_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_lvclamp_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_lvclamp_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_lvclamp_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_lvclamp_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_lvclamp_ss_100C_1v45_1v65.lib
+sky130_fd_io__top_lvclamp_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_lvclamp_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_lvclamp_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_lvclamp_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_lvclamp_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_lvclamp_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_lvclamp_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_lvclamp_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_lvclamp_ss_n40C_1v35_1v65_1v65.lib
+sky130_fd_io__top_lvclamp_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_lvclamp_ss_n40C_1v45_1v65.lib
+sky130_fd_io__top_lvclamp_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_lvclamp_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_lvclamp_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_lvclamp_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_lvclamp_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_lvclamp_tt_100C_1v80_3v30.lib
+sky130_fd_io__top_power_hvc_wpad_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ff_100C_1v95_5v50_5v50.lib
+sky130_fd_io__top_power_hvc_wpad_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ff_n40C_1v95_5v50_5v50.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_power_hvc_wpad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_100C_1v40_1v65_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_100C_1v60_1v65_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_100C_1v60_3v00_3v00.lib
+sky130_fd_io__top_power_hvc_wpad_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_power_hvc_wpad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_power_hvc_wpad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_power_hvc_wpad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_power_hvc_wpad_ss_n40C_1v35_1v65_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_n40C_1v40_1v65_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_n40C_1v60_1v65_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_hvc_wpad_tt_025C_1v80_3v30_3v30.lib
+sky130_fd_io__top_power_lvc_wpad_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ff_100C_1v95_5v50_5v50.lib
+sky130_fd_io__top_power_lvc_wpad_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ff_n40C_1v95_5v50_5v50.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_100C_1v65_1v65_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_n40C_1v65_1v65_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_power_lvc_wpad_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_100C_1v40_1v65_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_100C_1v60_1v65_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_100C_1v60_3v00_3v00.lib
+sky130_fd_io__top_power_lvc_wpad_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_ff_100C_1v40_5v50_5v50.lib
+sky130_fd_io__top_power_lvc_wpad_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_ff_100C_1v60_5v50_5v50.lib
+sky130_fd_io__top_power_lvc_wpad_ss_ff_n40C_1v35_5v50_5v50.lib
+sky130_fd_io__top_power_lvc_wpad_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_ff_n40C_1v60_5v50_5v50.lib
+sky130_fd_io__top_power_lvc_wpad_ss_n40C_1v35_1v65_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_n40C_1v40_1v65_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_n40C_1v60_1v65_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_power_lvc_wpad_tt_025C_1v80_3v30_3v30.lib
+sky130_fd_io__top_pwrdetv2_ff_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_ff_100C_1v95_5v50_5v50.lib
+sky130_fd_io__top_pwrdetv2_ff_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_ff_n40C_1v95_5v50_5v50.lib
+sky130_fd_io__top_pwrdetv2_ff_ss_100C_1v95_1v95_1v65.lib
+sky130_fd_io__top_pwrdetv2_ff_ss_100C_1v95_1v95_1v95.lib
+sky130_fd_io__top_pwrdetv2_ff_ss_100C_1v95_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_ff_ss_n40C_1v95_1v95_1v65.lib
+sky130_fd_io__top_pwrdetv2_ff_ss_n40C_1v95_1v95_1v95.lib
+sky130_fd_io__top_pwrdetv2_ff_ss_n40C_1v95_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_ss_100C_1v60_1v65_1v65.lib
+sky130_fd_io__top_pwrdetv2_ss_100C_1v60_3v00_3v00.lib
+sky130_fd_io__top_pwrdetv2_ss_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_ss_ff_100C_1v60_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_ss_ff_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_ss_n40C_1v60_1v65_1v65.lib
+sky130_fd_io__top_pwrdetv2_ss_n40C_1v60_5v50_1v65.lib
+sky130_fd_io__top_pwrdetv2_tt_025C_1v80_3v30_3v30.lib
+sky130_fd_io__top_sio_macro_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_sio_macro_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_sio_macro_ff_ss_100C_1v65_1v65.lib
+sky130_fd_io__top_sio_macro_ff_ss_100C_1v95_1v65.lib
+sky130_fd_io__top_sio_macro_ff_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_sio_macro_ff_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_sio_macro_ff_ss_n40C_1v95_1v65.lib
+sky130_fd_io__top_sio_macro_ff_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_sio_macro_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_sio_macro_ss_100C_1v45_1v65.lib
+sky130_fd_io__top_sio_macro_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_sio_macro_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_sio_macro_ss_ff_100C_1v40_5v50.lib
+sky130_fd_io__top_sio_macro_ss_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_sio_macro_ss_ff_n40C_1v35_5v50.lib
+sky130_fd_io__top_sio_macro_ss_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_sio_macro_ss_n40C_1v35_1v65.lib
+sky130_fd_io__top_sio_macro_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_sio_macro_ss_n40C_1v45_1v65.lib
+sky130_fd_io__top_sio_macro_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_sio_macro_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_sio_macro_tt_100C_1v80_3v30.lib
+sky130_fd_io__top_vrefcapv2_ff_ff_100C_1v95_1v65.lib
+sky130_fd_io__top_vrefcapv2_ff_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_vrefcapv2_ff_ff_n40C_1v95_1v65.lib
+sky130_fd_io__top_vrefcapv2_ff_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_vrefcapv2_ff_ss_100C_1v65_1v65.lib
+sky130_fd_io__top_vrefcapv2_ff_ss_100C_1v95_1v65.lib
+sky130_fd_io__top_vrefcapv2_ff_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_vrefcapv2_ff_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_vrefcapv2_ff_ss_n40C_1v95_1v65.lib
+sky130_fd_io__top_vrefcapv2_ff_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_vrefcapv2_ss_ff_100C_1v40_5v50.lib
+sky130_fd_io__top_vrefcapv2_ss_ff_100C_1v60_1v65.lib
+sky130_fd_io__top_vrefcapv2_ss_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_vrefcapv2_ss_ff_n40C_1v35_5v50.lib
+sky130_fd_io__top_vrefcapv2_ss_ff_n40C_1v60_1v65.lib
+sky130_fd_io__top_vrefcapv2_ss_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_vrefcapv2_ss_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_vrefcapv2_ss_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_vrefcapv2_ss_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_vrefcapv2_ss_ss_n40C_1v35_1v65.lib
+sky130_fd_io__top_vrefcapv2_ss_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_vrefcapv2_ss_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_vrefcapv2_tt_tt_025C_1v80_3v30.lib
+sky130_fd_io__top_xres4v2_ff_ff_100C_1v95_5v50.lib
+sky130_fd_io__top_xres4v2_ff_ff_n40C_1v95_5v50.lib
+sky130_fd_io__top_xres4v2_ff_ss_100C_1v65_1v65.lib
+sky130_fd_io__top_xres4v2_ff_ss_100C_1v95_1v65.lib
+sky130_fd_io__top_xres4v2_ff_ss_100C_1v95_1v95.lib
+sky130_fd_io__top_xres4v2_ff_ss_n40C_1v65_1v65.lib
+sky130_fd_io__top_xres4v2_ff_ss_n40C_1v95_1v65.lib
+sky130_fd_io__top_xres4v2_ff_ss_n40C_1v95_1v95.lib
+sky130_fd_io__top_xres4v2_ss_ff_100C_1v40_5v50.lib
+sky130_fd_io__top_xres4v2_ss_ff_100C_1v60_5v50.lib
+sky130_fd_io__top_xres4v2_ss_ff_n40C_1v35_5v50.lib
+sky130_fd_io__top_xres4v2_ss_ff_n40C_1v60_5v50.lib
+sky130_fd_io__top_xres4v2_ss_ss_100C_1v40_1v65.lib
+sky130_fd_io__top_xres4v2_ss_ss_100C_1v60_1v65.lib
+sky130_fd_io__top_xres4v2_ss_ss_100C_1v60_3v00.lib
+sky130_fd_io__top_xres4v2_ss_ss_n40C_1v35_1v65.lib
+sky130_fd_io__top_xres4v2_ss_ss_n40C_1v40_1v65.lib
+sky130_fd_io__top_xres4v2_ss_ss_n40C_1v60_1v65.lib
+sky130_fd_io__top_xres4v2_tt_tt_025C_1v80_3v30.lib
+
+### PAD_ di PDK
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/sky130_fd_sc_hdll/config.tcl:52:set ::env(CELL_PAD_EXCLUDE) "$::env(STD_CELL_LIBRARY)__tap* $::env(STD_CELL_LIBRARY)__decap* $::env(STD_CELL_LIBRARY)__fill*"
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:78949:  PIN PAD_A_ESD_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:78968:  END PAD_A_ESD_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:140116:  PIN PAD_A_ESD_0_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:140123:  END PAD_A_ESD_0_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:140125:  PIN PAD_A_ESD_1_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:140132:  END PAD_A_ESD_1_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:140134:  PIN PAD_A_NOESD_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:140141:  END PAD_A_NOESD_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:287102:  PIN PAD_A_NOESD_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:287361:  END PAD_A_NOESD_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:287430:  PIN PAD_A_ESD_1_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:287441:  END PAD_A_ESD_1_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:287542:  PIN PAD_A_ESD_0_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_fd_io_core.lef:287549:  END PAD_A_ESD_0_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_ef_io_core.lef:2541:  PIN PAD_A_ESD_0_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_ef_io_core.lef:2548:  END PAD_A_ESD_0_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_ef_io_core.lef:2550:  PIN PAD_A_ESD_1_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_ef_io_core.lef:2557:  END PAD_A_ESD_1_H
+/home/arch32/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/openlane/custom_cells/lef/sky130_ef_io_core.lef:2559:  PIN PAD_A_NOESD_H
+
+### sel sudut dan filler
+corner_pad
+  CLASS ENDCAP TOPRIGHT ;
+  SIZE 200.000 BY 204.000 ;
+com_bus_slice_1um
+  CLASS PAD SPACER ;
+  SIZE 1.000 BY 197.965 ;
+com_bus_slice_5um
+  CLASS PAD SPACER ;
+  SIZE 5.000 BY 197.965 ;
+com_bus_slice_10um
+  CLASS PAD SPACER ;
+  SIZE 10.000 BY 197.965 ;
+com_bus_slice_20um
+  CLASS PAD SPACER ;
+  SIZE 20.000 BY 197.965 ;

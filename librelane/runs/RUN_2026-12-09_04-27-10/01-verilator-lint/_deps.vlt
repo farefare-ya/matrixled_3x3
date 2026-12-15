@@ -1,0 +1,5 @@
+`verilator_config
+lint_off -rule DECLFILENAME
+lint_off -rule EOFNEWLINE
+lint_off -rule UNDRIVEN -file "/home/arch32/apsisdig/librelane/runs/RUN_2026-12-09_04-27-10/tmp/b4ad6d7965d948b18d5e3facdb7fe6da.bb.v"
+lint_off -rule UNUSEDSIGNAL -file "/home/arch32/apsisdig/librelane/runs/RUN_2026-12-09_04-27-10/tmp/b4ad6d7965d948b18d5e3facdb7fe6da.bb.v"

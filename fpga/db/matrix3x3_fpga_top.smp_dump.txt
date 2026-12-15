@@ -1,0 +1,7 @@
+
+State Machine - |matrix3x3_fpga_top|matrix3x3_latch_core:u_core|state_q
+Name state_q.S_CLEAR state_q.S_LATCH_1 state_q.S_MOVE state_q.S_IDLE 
+state_q.S_IDLE 0 0 0 0 
+state_q.S_MOVE 0 0 1 1 
+state_q.S_LATCH_1 0 1 0 1 
+state_q.S_CLEAR 1 0 0 1 
