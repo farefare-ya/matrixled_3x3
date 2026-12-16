@@ -23,19 +23,19 @@
   ],
   "PL_TARGET_DENSITY_PCT": 40,
   "PAD_LEFS": [
-    "pdk_dir::sky130A/libs.ref/sky130_fd_io/lef/sky130_fd_io.lef",
-    "pdk_dir::sky130A/libs.ref/sky130_fd_io/lef/sky130_ef_io.lef"
+    "pdk_dir::libs.ref/sky130_fd_io/lef/sky130_fd_io.lef",
+    "pdk_dir::libs.ref/sky130_fd_io/lef/sky130_ef_io.lef"
   ],
   "PAD_GDS": [
-    "pdk_dir::sky130A/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds",
-    "pdk_dir::sky130A/libs.ref/sky130_fd_io/gds/sky130_ef_io.gds"
+    "pdk_dir::libs.ref/sky130_fd_io/gds/sky130_fd_io.gds",
+    "pdk_dir::libs.ref/sky130_fd_io/gds/sky130_ef_io.gds"
   ],
   "PAD_VERILOG_MODELS": [
-    "pdk_dir::sky130A/libs.ref/sky130_fd_io/verilog/sky130_ef_io.v"
+    "pdk_dir::libs.ref/sky130_fd_io/verilog/sky130_ef_io.v"
   ],
   "PAD_LIBS": {
     "*tt_025C_1v80": [
-      "pdk_dir::sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_wrapped_tt_tt_025C_1v80_3v30.lib"
+      "pdk_dir::libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_wrapped_tt_tt_025C_1v80_3v30.lib"
     ]
   },
   "PAD_CORNER": [
