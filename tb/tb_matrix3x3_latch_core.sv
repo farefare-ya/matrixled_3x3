@@ -145,7 +145,7 @@ module tb_matrix3x3_latch_core;
         $readmemb("golden_vectors.mem", py_vectors);
         for (int i = 0; i < 17; i++) begin
             {py_op, py_cursor, py_led} = py_vectors[i];
-
+//loop
             case (py_op)
                 2'b00: do_move();
                 2'b01: do_place_1();
@@ -163,10 +163,10 @@ module tb_matrix3x3_latch_core;
             endcase
 
             if (cursor_idx !== py_cursor || led_state !== py_led) begin
-                error_count++;
+                error_count++; //membandingkan keluaran nyata dan kunci jawaban
                 $display("[FAIL] Python vector %0d: got cursor=%0d led=%b, exp cursor=%0d led=%b",
                          i, cursor_idx, led_state, py_cursor, py_led);
-            end
+            end //jika cocok tidak ada error jika beda error count +1
         end
 
         // 5. Randomized stress test
