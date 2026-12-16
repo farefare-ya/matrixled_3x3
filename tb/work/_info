@@ -9,34 +9,109 @@ z2
 !i10f 100
 cModel Technology
 Z0 d/home/arch32/apsisdig/tb
-vmatrix3x3_latch_core
+vbtn_debounce_pulse
 Z1 DXx6 sv_std 3 std 0 22 VYECXdT12H8WgbUP_5Y6:3
-Z2 !s110 1797385467
+Z2 !s110 1797407334
+!i10b 1
+!s100 DOVSz=>Z_=P`?CFHL1jl=0
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+IlHiPCi1:Uiddb=7og@DHX2
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+S1
+R0
+Z5 w1796197015
+8../fpga/btn_debounce_pulse.sv
+F../fpga/btn_debounce_pulse.sv
+!i122 2
+Z6 L0 3 50
+Z7 OV;L;2020.1;71
+r1
+!s85 0
+31
+Z8 !s108 1797407334.000000
+Z9 !s107 tb_matrix3x3_fpga_top.sv|../fpga/matrix3x3_fpga_top.sv|../fpga/btn_debounce_pulse.sv|../src/matrix3x3_latch_core.sv|
+Z10 !s90 -reportprogress|300|-sv|../src/matrix3x3_latch_core.sv|../fpga/btn_debounce_pulse.sv|../fpga/matrix3x3_fpga_top.sv|tb_matrix3x3_fpga_top.sv|
+!i113 1
+o-sv
+Z11 tCvgOpt 0
+vmatrix3x3_fpga_top
+R1
+R2
+!i10b 1
+!s100 9KLNRY9_;RL?Pi=W`PlmH2
+R3
+In>H0m2C^B0R9z@R=To_o^3
+R4
+S1
+R0
+R5
+8../fpga/matrix3x3_fpga_top.sv
+F../fpga/matrix3x3_fpga_top.sv
+!i122 2
+R6
+R7
+r1
+!s85 0
+31
+R8
+R9
+R10
+!i113 1
+o-sv
+R11
+vmatrix3x3_latch_core
+R1
+!s110 1797407475
 !i10b 1
 !s100 EHK6[AX5R4a[lE9>ePaTk1
-Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+R3
 IdUSWPkA6jO7P^K?OJZi521
-Z4 VDg1SIo80bB@j0V0VzS_@n1
+R4
 S1
 R0
 w1796193025
 8../src/matrix3x3_latch_core.sv
 F../src/matrix3x3_latch_core.sv
-!i122 0
+!i122 3
 L0 3 84
-Z5 OV;L;2020.1;71
+R7
 r1
 !s85 0
 31
-Z6 !s108 1797385467.000000
-!s107 tb_matrix3x3_latch_core.sv|../src/matrix3x3_latch_core.sv|
-Z7 !s90 -reportprogress|300|-sv|../src/matrix3x3_latch_core.sv|tb_matrix3x3_latch_core.sv|
+!s108 1797407475.000000
+!s107 ../src/matrix3x3_latch_core.sv|
+!s90 -reportprogress|300|-sv|../src/matrix3x3_latch_core.sv|
 !i113 1
 o-sv
-Z8 tCvgOpt 0
-vtb_matrix3x3_latch_core
+R11
+vtb_matrix3x3_fpga_top
 R1
 R2
+!i10b 1
+!s100 ;i[XLf96F`kQgfi<OjoMT1
+R3
+IPPUKFMMCTjiYW[S0l:G^J0
+R4
+S1
+R0
+w1796196973
+8tb_matrix3x3_fpga_top.sv
+Ftb_matrix3x3_fpga_top.sv
+!i122 2
+L0 2 70
+R7
+r1
+!s85 0
+31
+R8
+R9
+R10
+!i113 1
+o-sv
+R11
+vtb_matrix3x3_latch_core
+R1
+!s110 1797385467
 !i10b 1
 !s100 <6T>BP=:=cE<[AlfUjQMT2
 R3
@@ -49,13 +124,13 @@ w1796795340
 Ftb_matrix3x3_latch_core.sv
 !i122 0
 L0 3 197
-R5
+R7
 r1
 !s85 0
 31
-R6
-Z9 !s107 tb_matrix3x3_latch_core.sv|../src/matrix3x3_latch_core.sv|
-R7
+!s108 1797385467.000000
+!s107 tb_matrix3x3_latch_core.sv|../src/matrix3x3_latch_core.sv|
+!s90 -reportprogress|300|-sv|../src/matrix3x3_latch_core.sv|tb_matrix3x3_latch_core.sv|
 !i113 1
 o-sv
-R8
+R11
