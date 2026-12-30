@@ -1,5 +1,5 @@
 Flow report for matrix3x3_fpga_top
-Wed Dec 16 14:35:23 2026
+Wed Dec 16 16:03:29 2026
 Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
 
 
@@ -41,25 +41,25 @@ on the Quartus Prime software download page.
 +-----------------------------------------------------------------------------------+
 ; Flow Summary                                                                      ;
 +---------------------------------+-------------------------------------------------+
-; Flow Status                     ; Successful - Wed Dec 16 14:35:23 2026           ;
+; Flow Status                     ; Successful - Wed Dec 16 16:03:16 2026           ;
 ; Quartus Prime Version           ; 25.1std.0 Build 1129 10/21/2025 SC Lite Edition ;
 ; Revision Name                   ; matrix3x3_fpga_top                              ;
 ; Top-level Entity Name           ; matrix3x3_fpga_top                              ;
 ; Family                          ; Cyclone V                                       ;
 ; Device                          ; 5CSEMA5F31C6                                    ;
 ; Timing Models                   ; Final                                           ;
-; Logic utilization (in ALMs)     ; N/A                                             ;
-; Total registers                 ; 127                                             ;
-; Total pins                      ; 18                                              ;
+; Logic utilization (in ALMs)     ; 85 / 32,070 ( < 1 % )                           ;
+; Total registers                 ; 159                                             ;
+; Total pins                      ; 18 / 457 ( 4 % )                                ;
 ; Total virtual pins              ; 0                                               ;
-; Total block memory bits         ; 0                                               ;
-; Total DSP Blocks                ; 0                                               ;
+; Total block memory bits         ; 0 / 4,065,280 ( 0 % )                           ;
+; Total DSP Blocks                ; 0 / 87 ( 0 % )                                  ;
 ; Total HSSI RX PCSs              ; 0                                               ;
 ; Total HSSI PMA RX Deserializers ; 0                                               ;
 ; Total HSSI TX PCSs              ; 0                                               ;
 ; Total HSSI PMA TX Serializers   ; 0                                               ;
-; Total PLLs                      ; 0                                               ;
-; Total DLLs                      ; 0                                               ;
+; Total PLLs                      ; 0 / 6 ( 0 % )                                   ;
+; Total DLLs                      ; 0 / 4 ( 0 % )                                   ;
 +---------------------------------+-------------------------------------------------+
 
 
@@ -68,27 +68,36 @@ on the Quartus Prime software download page.
 +-------------------+---------------------+
 ; Option            ; Setting             ;
 +-------------------+---------------------+
-; Start date & time ; 12/16/2026 14:35:14 ;
+; Start date & time ; 12/16/2026 16:01:51 ;
 ; Main task         ; Compilation         ;
 ; Revision Name     ; matrix3x3_fpga_top  ;
 +-------------------+---------------------+
 
 
-+-----------------------------------------------------------------------------------------------------------------------------+
-; Flow Non-Default Global Settings                                                                                            ;
-+-------------------------------------+----------------------------------------+---------------+-------------+----------------+
-; Assignment Name                     ; Value                                  ; Default Value ; Entity Name ; Section Id     ;
-+-------------------------------------+----------------------------------------+---------------+-------------+----------------+
-; COMPILER_SIGNATURE_ID               ; 22563608655995.179740651448841         ; --            ; --          ; --             ;
-; EDA_OUTPUT_DATA_FORMAT              ; None                                   ; --            ; --          ; eda_simulation ;
-; MAX_CORE_JUNCTION_TEMP              ; 85                                     ; --            ; --          ; --             ;
-; MIN_CORE_JUNCTION_TEMP              ; 0                                      ; --            ; --          ; --             ;
-; PARTITION_COLOR                     ; -- (Not supported for targeted family) ; --            ; --          ; Top            ;
-; PARTITION_FITTER_PRESERVATION_LEVEL ; -- (Not supported for targeted family) ; --            ; --          ; Top            ;
-; PARTITION_NETLIST_TYPE              ; -- (Not supported for targeted family) ; --            ; --          ; Top            ;
-; POWER_BOARD_THERMAL_MODEL           ; None (CONSERVATIVE)                    ; --            ; --          ; --             ;
-; POWER_PRESET_COOLING_SOLUTION       ; 23 MM HEAT SINK WITH 200 LFPM AIRFLOW  ; --            ; --          ; --             ;
-+-------------------------------------+----------------------------------------+---------------+-------------+----------------+
++------------------------------------------------------------------------------------------------------------------------------+
+; Flow Non-Default Global Settings                                                                                             ;
++--------------------------------------+----------------------------------------+---------------+-------------+----------------+
+; Assignment Name                      ; Value                                  ; Default Value ; Entity Name ; Section Id     ;
++--------------------------------------+----------------------------------------+---------------+-------------+----------------+
+; COMPILER_SIGNATURE_ID                ; 22563608655995.179741171111612         ; --            ; --          ; --             ;
+; EDA_DESIGN_INSTANCE_NAME             ; NA                                     ; --            ; --          ; cumicumi       ;
+; EDA_NATIVELINK_SIMULATION_TEST_BENCH ; cumicumi                               ; --            ; --          ; eda_simulation ;
+; EDA_OUTPUT_DATA_FORMAT               ; Verilog Hdl                            ; --            ; --          ; eda_simulation ;
+; EDA_SIMULATION_TOOL                  ; Questa Altera FPGA (Verilog)           ; <None>        ; --          ; --             ;
+; EDA_TEST_BENCH_ENABLE_STATUS         ; TEST_BENCH_MODE                        ; --            ; --          ; eda_simulation ;
+; EDA_TEST_BENCH_FILE                  ; ../tb/tb_matrix3x3_fpga_top.sv         ; --            ; --          ; cumicumi       ;
+; EDA_TEST_BENCH_FILE                  ; matrix3x3_fpga_top.sv                  ; --            ; --          ; cumicumi       ;
+; EDA_TEST_BENCH_MODULE_NAME           ; cumicumi                               ; --            ; --          ; cumicumi       ;
+; EDA_TEST_BENCH_NAME                  ; cumicumi                               ; --            ; --          ; eda_simulation ;
+; EDA_TIME_SCALE                       ; 1 ps                                   ; --            ; --          ; eda_simulation ;
+; MAX_CORE_JUNCTION_TEMP               ; 85                                     ; --            ; --          ; --             ;
+; MIN_CORE_JUNCTION_TEMP               ; 0                                      ; --            ; --          ; --             ;
+; PARTITION_COLOR                      ; -- (Not supported for targeted family) ; --            ; --          ; Top            ;
+; PARTITION_FITTER_PRESERVATION_LEVEL  ; -- (Not supported for targeted family) ; --            ; --          ; Top            ;
+; PARTITION_NETLIST_TYPE               ; -- (Not supported for targeted family) ; --            ; --          ; Top            ;
+; POWER_BOARD_THERMAL_MODEL            ; None (CONSERVATIVE)                    ; --            ; --          ; --             ;
+; POWER_PRESET_COOLING_SOLUTION        ; 23 MM HEAT SINK WITH 200 LFPM AIRFLOW  ; --            ; --          ; --             ;
++--------------------------------------+----------------------------------------+---------------+-------------+----------------+
 
 
 +--------------------------------------------------------------------------------------------------------------------------+
@@ -96,8 +105,11 @@ on the Quartus Prime software download page.
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 ; Module Name          ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
-; Analysis & Synthesis ; 00:00:10     ; 1.0                     ; 474 MB              ; 00:00:28                           ;
-; Total                ; 00:00:10     ; --                      ; --                  ; 00:00:28                           ;
+; Analysis & Synthesis ; 00:00:10     ; 1.0                     ; 471 MB              ; 00:00:29                           ;
+; Fitter               ; 00:00:48     ; 1.0                     ; 2322 MB             ; 00:01:18                           ;
+; Assembler            ; 00:00:07     ; 1.0                     ; 522 MB              ; 00:00:07                           ;
+; Timing Analyzer      ; 00:00:10     ; 1.0                     ; 1044 MB             ; 00:00:10                           ;
+; Total                ; 00:01:15     ; --                      ; --                  ; 00:02:04                           ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 
 
@@ -107,6 +119,9 @@ on the Quartus Prime software download page.
 ; Module Name          ; Machine Hostname ; OS Name       ; OS Version    ; Processor type ;
 +----------------------+------------------+---------------+---------------+----------------+
 ; Analysis & Synthesis ; Arch32           ; CachyOS Linux ; CachyOS Linux ; x86_64         ;
+; Fitter               ; Arch32           ; CachyOS Linux ; CachyOS Linux ; x86_64         ;
+; Assembler            ; Arch32           ; CachyOS Linux ; CachyOS Linux ; x86_64         ;
+; Timing Analyzer      ; Arch32           ; CachyOS Linux ; CachyOS Linux ; x86_64         ;
 +----------------------+------------------+---------------+---------------+----------------+
 
 
@@ -114,6 +129,9 @@ on the Quartus Prime software download page.
 ; Flow Log ;
 ------------
 quartus_map --read_settings_files=on --write_settings_files=off matrix3x3_fpga_top -c matrix3x3_fpga_top
+quartus_fit --read_settings_files=on --write_settings_files=off matrix3x3_fpga_top -c matrix3x3_fpga_top
+quartus_asm --read_settings_files=on --write_settings_files=off matrix3x3_fpga_top -c matrix3x3_fpga_top
+quartus_sta matrix3x3_fpga_top -c matrix3x3_fpga_top
 
 
 
